@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>سیستم حضور و غیاب هنرجویان</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    /* === استایل‌های صفحه نمایش === */
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --success: #4cc9f0;
+      --danger: #f72585;
+      --warning: #ff9e00;
+      --light: #f8f9fa;
+      --dark: #2c3e50;
+      --gray: #6c757d;
+      --light-gray: rgb(192, 192, 209);
+      --border-radius: 12px;
+      --box-shadow: 0 4px 20px rgb(0, 0, 0);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Vazirmatn", "Tahoma", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #d7defc 100%);
+      margin: 0;
+      padding: 20px;
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--light-gray);
+    }
+
+    .header h1 {
+      color: var(--primary);
+      margin: 0 0 10px;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .header p {
+      color: var(--gray);
+      margin: 0;
+      font-size: 16px;
+    }
+
+    h2 {
+      color: var(--dark);
+      margin-top: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--light-gray);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+      padding: 25px;
+      background: var(--light);
+      border-radius: var(--border-radius);
+      border: 1px solid var(--light-gray);
+      transition: var(--transition);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .section:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: var(--transition);
+      background: white;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+
+    textarea { 
+      height: 80px; 
+      resize: vertical; 
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5a0a95;
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #3ab3d6;
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #e01a6f;
+      transform: translateY(-2px);
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #e68e00;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .cancel-btn { 
+      display: none; 
+    }
+
+    .sessions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .session-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ddd;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .session-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .session-btn.present { 
+      background: var(--success); 
+      color: #03045e; 
+      border-color: var(--success); 
+    }
+
+    .session-btn.absent { 
+      background: var(--danger); 
+      color: white; 
+      border-color: var(--danger); 
+    }
+
+    .session-btn.empty { 
+      background: white; 
+      color: var(--gray); 
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 25px;
+      background: white;
+      border-radius: var(--border-radius);
+      display: none;
+      border: 1px solid var(--light-gray);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .student-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .info-label {
+      font-weight: bold;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .info-value {
+      color: var(--dark);
+      margin-top: 5px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: white;
+      margin: 10% auto;
+      padding: 30px;
+      width: 90%;
+      max-width: 450px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      left: 20px;
+      top: 15px;
+      cursor: pointer;
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--gray);
+    }
+
+    .close:hover {
+      color: var(--danger);
+    }
+
+    .stats {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .stat-card {
+      flex: 1;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .stat-present {
+      background: var(--success);
+    }
+
+    .stat-absent {
+      background: var(--danger);
+    }
+
+    .stat-remaining {
+      background: var(--warning);
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateX(150%);
+      transition: transform 0.4s ease;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      background: var(--success);
+    }
+
+    .notification.error {
+      background: var(--danger);
+    }
+
+    .notification.info {
+      background: var(--primary);
+    }
+
+    /* === استایل حرفه‌ای چاپ A4 === */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+
+      #printArea {
+        position: absolute;
+        left: 0; top: 0;
+        width: 210mm;
+        height: 297mm;
+        padding: 25mm 20mm;
+        margin: 0;
+        background: white;
+        font-size: 12pt;
+        line-height: 1.6;
+        font-family: "Vazirmatn", "B Nazanin", "Tahoma", sans-serif;
+        box-sizing: border-box;
+        direction: rtl;
+      }
+
+      .print-header {
+        text-align: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #4361ee;
+      }
+
+      .print-header h1 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 18pt;
+        font-weight: bold;
+      }
+
+      .print-header .subtitle {
+        color: #4361ee;
+        font-size: 13pt;
+        margin-top: 8px;
+        font-weight: normal;
+      }
+
+      .print-section {
+        margin-bottom: 20px;
+      }
+
+      .print-section h2 {
+        font-size: 14pt;
+        color: #4361ee;
+        margin: 0 0 12px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px 20px;
+        margin-bottom: 15px;
+      }
+
+      .print-field {
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .print-label {
+        font-weight: bold;
+        color: #333;
+        min-width: 100px;
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .print-value {
+        color: #000;
+        flex: 1;
+        text-align: right;
+        word-break: break-word;
+        border-bottom: 1px dashed #ccc;
+        padding-bottom: 2px;
+        min-height: 1.2em;
+      }
+
+      .print-sessions-title {
+        font-weight: bold;
+        margin: 20px 0 12px;
+        color: #2c3e50;
+        text-align: right;
+        font-size: 13pt;
+      }
+
+      .print-sessions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .print-session {
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 11pt;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .print-session.present::before {
+        content: "✅";
+      }
+      .print-session.absent::before {
+        content: "❌";
+      }
+      .print-session.empty::before {
+        content: "⚪";
+      }
+
+      .print-session.present,
+      .print-session.absent,
+      .print-session.empty {
+        background: #f8f9fa;
+        color: #000;
+        border: 1px solid #ddd;
+      }
+
+      h1, h2, .print-header, .print-grid, .print-sessions {
+        page-break-inside: avoid;
+      }
+
+      @page {
+        margin: 15mm;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 20px 15px; }
+      .section { padding: 20px 15px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .btn-group { flex-direction: column; }
+      .stats { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="ti ti-users"></i> سیستم حضور و غیاب هنرجویان</h1>
+      <p>مدیریت و ثبت حضور و غیاب هنرجویان آموزشگاه</p>
+    </div>
+
+    <div class="section" id="formSection">
+      <h2><i class="ti ti-user-plus"></i> <span id="formTitle">ثبت‌نام هنرجوی جدید</span></h2>
+      <input type="hidden" id="editModeId" value="" />
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="name">نام:</label>
+          <input type="text" id="name" required />
+        </div>
+        <div class="form-group">
+          <label for="family">نام خانوادگی:</label>
+          <input type="text" id="family" required />
+        </div>
+        <div class="form-group">
+          <label for="fatherName">نام پدر:</label>
+          <input type="text" id="fatherName" required />
+        </div>
+        <div class="form-group">
+          <label for="motherName">نام مادر:</label>
+          <input type="text" id="motherName" required />
+        </div>
+        <div class="form-group">
+          <label for="phone">شماره تلفن:</label>
+          <input type="text" id="phone" required />
+        </div>
+        <div class="form-group">
+          <label for="nationalId">کد ملی (10 رقم):</label>
+          <input type="text" id="nationalId" maxlength="10" placeholder="کد ملی 10 رقمی را وارد کنید" required />
+        </div>
+        <div class="form-group">
+          <label for="courseType">نوع دوره:</label>
+          <select id="courseType">
+            <option value="مقدماتی">مقدماتی</option>
+            <option value="پیشرفته">پیشرفته</option>
+            <option value="تخصصی">تخصصی</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sessionCount">تعداد جلسات:</label>
+          <select id="sessionCount">
+            <option value="1">۱ جلسه</option>
+            <option value="5">۵ جلسه</option>
+            <option value="10" selected>۱۰ جلسه</option>
+            <option value="15">۱۵ جلسه</option>
+            <option value="20">۲۰ جلسه</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="field">نام رشته:</label>
+          <input type="text" id="field" required />
+        </div>
+        <div class="form-group">
+          <label for="instructor">نام استاد:</label>
+          <input type="text" id="instructor" required />
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label for="address">آدرس:</label>
+          <textarea id="address"></textarea>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary btn-full" onclick="saveStudent()" id="saveBtn">
+          <i class="ti ti-check"></i> ذخیره اطلاعات
+        </button>
+        <button class="btn btn-outline cancel-btn btn-full" id="cancelBtn" onclick="cancelEdit()">
+          <i class="ti ti-x"></i> لغو ویرایش
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><i class="ti ti-search"></i> جستجوی هنرجو با کد ملی</h2>
+      <div class="form-group">
+        <label for="searchId">کد ملی:</label>
+        <input type="text" id="searchId" maxlength="10" placeholder="مثال: 1234567890" />
+      </div>
+      <button class="btn btn-secondary btn-full" onclick="searchStudent()">
+        <i class="ti ti-search"></i> جستجو
+      </button>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <div id="printArea">
+    <div class="print-header">
+      <h1>آموزشگاه هنری</h1>
+      <div class="subtitle">فرم مشخصات و حضور غیاب هنرجو</div>
+    </div>
+    <div id="printFields"></div>
+    <div class="print-sessions-title">وضعیت جلسات:</div>
+    <div id="printSessions"></div>
+  </div>
+
+  <div id="sessionModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>ثبت جلسه شماره <span id="modal-session-num"></span></h3>
+      <div class="form-group">
+        <label for="modal-status">وضعیت:</label>
+        <select id="modal-status">
+          <option value="present">حاضر</option>
+          <option value="absent">غایب</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="modal-date">تاریخ جلسه (شمسی):</label>
+        <input type="text" id="modal-date" placeholder="1404/08/23" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveSession()">
+        <i class="ti ti-device-floppy"></i> ذخیره
+      </button>
+    </div>
+  </div>
+
+  <div id="notification" class="notification"></div>
+
+  <script>
+    let currentStudentId = null;
+    let currentSessionIndex = null;
+
+    function showNotification(message, type = 'info') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = `notification ${type} show`;
+      setTimeout(() => notification.classList.remove('show'), 3000);
+    }
+
+    async function saveStudent() {
+      const editId = document.getElementById('editModeId').value;
+      const nationalId = editId || document.getElementById('nationalId').value.trim();
+
+      const fields = ['name','family','fatherName','motherName','phone','address','field','instructor'];
+      const data = {};
+      for (let f of fields) data[f] = document.getElementById(f).value.trim();
+      data.nationalId = nationalId;
+      data.courseType = document.getElementById('courseType').value;
+      data.sessionCount = parseInt(document.getElementById('sessionCount').value);
+
+      if (!data.name || !data.family || !data.fatherName || !data.motherName || 
+          !data.phone || !data.nationalId || data.nationalId.length !== 10 || 
+          !data.field || !data.instructor) {
+        showNotification('لطفاً تمام فیلدهای ضروری را پر کنید.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'خطا در ذخیره');
+
+        showNotification(editId ? 'اطلاعات هنرجو با موفقیت به‌روز شد.' : 'هنرجوی جدید با موفقیت ثبت شد.', 'success');
+        resetForm();
+        document.getElementById('searchId').value = nationalId;
+        searchStudent();
+      } catch (err) {
+        showNotification('❌ ' + err.message, 'error');
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('formTitle').textContent = 'ثبت‌نام هنرجوی جدید';
+      document.getElementById('editModeId').value = '';
+      document.getElementById('nationalId').readOnly = false;
+      document.getElementById('cancelBtn').style.display = 'none';
+      ['name','family','fatherName','motherName','phone','address','nationalId','field','instructor'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('courseType').value = 'مقدماتی';
+      document.getElementById('sessionCount').value = '10';
+    }
+
+    function cancelEdit() {
+      resetForm();
+      showNotification('ویرایش لغو شد.', 'info');
+    }
+
+    async function searchStudent() {
+      const id = document.getElementById('searchId').value.trim();
+      if (!id || id.length !== 10) {
+        showNotification('کد ملی باید 10 رقمی باشد.', 'error');
+        document.getElementById('result').style.display = 'none';
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/students/${id}`);
+        if (response.status === 404) {
+          showNotification('هنرجویی با این کد ملی یافت نشد.', 'error');
+          document.getElementById('result').style.display = 'none';
+          return;
+        }
+        if (!response.ok) throw new Error('خطا در دریافت داده');
+
+        const student = await response.json();
+        currentStudentId = id;
+
+        const attendance = student.attendance;
+        const presentCount = attendance.filter(s => s?.attended === true).length;
+        const absentCount = attendance.filter(s => s?.attended === false).length;
+        const remainingCount = attendance.length - presentCount - absentCount;
+
+        document.getElementById('result').innerHTML = `
+          <h3><i class="ti ti-user"></i> اطلاعات هنرجو</h3>
+          <div class="student-info">
+            <div class="info-item">
+              <div class="info-label">نام و نام خانوادگی:</div>
+              <div class="info-value">${student.name} ${student.family}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">نام پدر:</div>
+              <div class="info-value">${student.fatherName}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">نام مادر:</div>
+              <div class="info-value">${student.motherName}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">تلفن:</div>
+              <div class="info-value">${student.phone}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">آدرس:</div>
+              <div class="info-value">${student.address || '—'}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">کد ملی:</div>
+              <div class="info-value">${student.nationalId}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">رشته:</div>
+              <div class="info-value">${student.field}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">استاد:</div>
+              <div class="info-value">${student.instructor}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">نوع دوره:</div>
+              <div class="info-value">${student.courseType}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">تعداد جلسات:</div>
+              <div class="info-value">${student.sessionCount} جلسه</div>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card stat-present">
+              <div>حاضر</div>
+              <div>${presentCount}</div>
+            </div>
+            <div class="stat-card stat-absent">
+              <div>غایب</div>
+              <div>${absentCount}</div>
+            </div>
+            <div class="stat-card stat-remaining">
+              <div>ثبت نشده</div>
+              <div>${remainingCount}</div>
+            </div>
+          </div>
+
+          <h4><i class="ti ti-calendar-event"></i> وضعیت جلسات:</h4>
+          <div id="sessions-buttons" class="sessions"></div>
+
+          <div class="btn-group">
+            <button class="btn btn-success" onclick="printStudent()">
+              <i class="ti ti-printer"></i> چاپ فرم A4
+            </button>
+            <button class="btn btn-warning" onclick="editStudent('${student.nationalId}')">
+              <i class="ti ti-edit"></i> ویرایش اطلاعات
+            </button>
+            <button class="btn btn-danger" onclick="deleteStudent('${student.nationalId}')">
+              <i class="ti ti-trash"></i> حذف هنرجو
+            </button>
+          </div>
+        `;
+
+        const sb = document.getElementById('sessions-buttons');
+        sb.innerHTML = '';
+        student.attendance.forEach((s, i) => {
+          const b = document.createElement('div');
+          b.className = 'session-btn';
+          b.textContent = i + 1;
+          if (s?.attended === true) b.classList.add('present');
+          else if (s?.attended === false) b.classList.add('absent');
+          else b.classList.add('empty');
+          b.onclick = () => openSessionModal(i);
+          sb.appendChild(b);
+        });
+
+        document.getElementById('result').style.display = 'block';
+      } catch (err) {
+        showNotification('❌ ' + err.message, 'error');
+      }
+    }
+
+    function editStudent(id) {
+      showNotification('ویرایش از طریق جستجو امکان‌پذیر نیست. لطفاً از فرم ثبت‌نام استفاده کنید.', 'info');
+    }
+
+    async function deleteStudent(id) {
+      if (confirm('آیا از حذف این هنرجو مطمئن هستید؟')) {
+        try {
+          const response = await fetch(`/api/students/${id}`, { method: 'DELETE' });
+          if (!response.ok) throw new Error('خطا در حذف');
+          document.getElementById('result').style.display = 'none';
+          document.getElementById('searchId').value = '';
+          showNotification('هنرجو با موفقیت حذف شد.', 'success');
+        } catch (err) {
+          showNotification('❌ ' + err.message, 'error');
+        }
+      }
+    }
+
+    function printStudent() {
+      const resultDiv = document.getElementById('result');
+      if (!resultDiv.style.display || resultDiv.style.display === 'none') return;
+
+      const fieldsContainer = document.getElementById('printFields');
+      fieldsContainer.innerHTML = '';
+
+      const infoItems = resultDiv.querySelectorAll('.info-item');
+      infoItems.forEach(item => {
+        const label = item.querySelector('.info-label').textContent.replace(':', '').trim();
+        const value = item.querySelector('.info-value').textContent.trim();
+        const div = document.createElement('div');
+        div.className = 'print-field';
+        div.innerHTML = `<span class="print-label">${label}:</span><span class="print-value">${value}</span>`;
+        fieldsContainer.appendChild(div);
+      });
+
+      const sessionsDiv = document.getElementById('printSessions');
+      sessionsDiv.innerHTML = '';
+      const sessionBtns = resultDiv.querySelectorAll('.session-btn');
+      sessionBtns.forEach((btn, i) => {
+        const span = document.createElement('span');
+        span.className = 'print-session';
+        let text = `جلسه ${i + 1}`;
+        span.textContent = text;
+        if (btn.classList.contains('present')) span.classList.add('present');
+        else if (btn.classList.contains('absent')) span.classList.add('absent');
+        else span.classList.add('empty');
+        sessionsDiv.appendChild(span);
+      });
+
+      // اضافه کردن تاریخ چاپ و امضاء
+      const now = new Date();
+      const jalaali = now.toLocaleDateString('fa-IR');
+      const printDateEl = document.createElement('div');
+      printDateEl.style.marginTop = '30px';
+      printDateEl.style.textAlign = 'left';
+      printDateEl.style.fontSize = '11pt';
+      printDateEl.innerHTML = `چاپ شده در: ${jalaali} | امضاء مسئول: ________________`;
+      document.getElementById('printArea').appendChild(printDateEl);
+
+      window.print();
+
+      // پاک کردن تاریخ چاپ پس از چاپ
+      if (printDateEl.parentNode) printDateEl.parentNode.removeChild(printDateEl);
+    }
+
+    function openSessionModal(idx) {
+      currentSessionIndex = idx;
+      document.getElementById('modal-session-num').textContent = idx + 1;
+      const btn = document.querySelector(`#sessions-buttons .session-btn:nth-child(${idx + 1})`);
+      document.getElementById('modal-status').value = btn.classList.contains('absent') ? 'absent' : 'present';
+      document.getElementById('modal-date').value = '';
+      document.getElementById('sessionModal').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('sessionModal').style.display = 'none';
+    }
+
+    async function saveSession() {
+      const status = document.getElementById('modal-status').value === 'present';
+      const date = document.getElementById('modal-date').value.trim();
+      if (!date) { 
+        showNotification('لطفاً تاریخ جلسه را وارد کنید.', 'error'); 
+        return; 
+      }
+
+      try {
+        const response = await fetch('/api/sessions', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nationalId: currentStudentId,
+            sessionIndex: currentSessionIndex,
+            attended: status,
+            sessionDate: date
+          })
+        });
+        if (!response.ok) throw new Error('خطا در ذخیره جلسه');
+        closeModal();
+        searchStudent();
+        showNotification('وضعیت جلسه با موفقیت ثبت شد.', 'success');
+      } catch (err) {
+        showNotification('❌ ' + err.message, 'error');
+      }
+    }
+
+    window.onclick = e => {
+      if (e.target.id === 'sessionModal') closeModal();
+    };
+  </script>
+</body>
+</html>
